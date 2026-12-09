@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un Diciembre para Ámbar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    position: relative; overflow-x: hidden; min-height: 100vh;
+    background: radial-gradient(ellipse at top, #1d2b4a 0%, #0b1224 60%, #050914 100%);
+    color: #e6edf5;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    padding: 40px 16px 60px;
+  }
+
+  /* Estrellas de fondo */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 70%, #cfe3ff, transparent),
+      radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 45%, #aec8e8, transparent),
+      radial-gradient(2px 2px at 90% 80%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 90%, #cfe3ff, transparent),
+      radial-gradient(1.5px 1.5px at 22% 48%, #fff, transparent),
+      radial-gradient(1px 1px at 65% 62%, #aec8e8, transparent);
+    background-size: 380px 380px;
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .6; } to { opacity: 1; } }
+
+  /* Nyan Cats volando de fondo */
+  .nyan {
+    position: fixed; left: 0; width: 180px; height: 42px; z-index: 0;
+    pointer-events: none; animation: fly linear infinite;
+    display: flex; align-items: center;
+  }
+  @keyframes fly {
+    from { transform: translateX(-240px); }
+    to   { transform: translateX(calc(100vw + 240px)); }
+  }
+
+  /* Estela arcoíris ondulada estilo pixel art */
+  .nyan .trail {
+    flex-grow: 1;
+    height: 30px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .nyan .trail div {
+    height: 5px;
+    width: 100%;
+    animation: wave 0.4s steps(2) infinite alternate;
+  }
+  @keyframes wave {
+    0% { transform: translateY(-1px); }
+    100% { transform: translateY(1px); }
+  }
+
+  .nyan .cat-body {
+    width: 58px;
+    height: 42px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+
+  /* Botón de música */
+  .music-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 5;
+    background: rgba(29, 43, 74, 0.85);
+    color: #eef4fb;
+    border: 1px solid #56708f;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .music-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(61, 90, 128, 0.9);
+    border-color: #7fb0e6;
+  }
+
+  header, .grid, .credits { position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 36px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: #8fa6c4; margin-bottom: 14px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400; font-size: 58px; line-height: 1.1; color: #eef4fb;
+  }
+  h1 em { font-style: italic; color: #b9cde6; }
+  h1 .heart { color: #7fb0e6; font-style: normal; font-size: 40px; vertical-align: middle; margin-left: 8px; }
+  .sub {
+    font-size: 14px; color: #b3c4da; line-height: 1.7;
+    max-width: 420px; margin: 18px auto 0;
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-top: 22px; color: #7fb0e6;
+  }
+  .divider span { width: 60px; height: 1px; background: #4d6282; }
+
+  .grid {
+    max-width: 880px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px;
+  }
+  .card {
+    position: relative; aspect-ratio: 0.8 / 1;
+    border-radius: 4px; border: 1px solid #56708f;
+    overflow: hidden; cursor: default;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .card::before, .card::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(20,30,50,.25) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(to top left, transparent calc(50% - 0.5px), rgba(20,30,50,.25) 50%, transparent calc(50% + 0.5px));
+  }
+  .card .corner {
+    position: absolute; top: 0; right: 0; width: 18px; height: 18px;
+    background: #e9eef4; clip-path: polygon(0 0, 100% 100%, 0 100%); opacity: .85;
+  }
+  .card .num {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, "Times New Roman", serif; font-size: 44px; color: #1b2636;
+  }
+  .card .dot {
+    position: absolute; right: 8px; bottom: 8px; width: 7px; height: 7px;
+    border-radius: 50%; background: rgba(255,255,255,.5);
+  }
+  .card .ticket {
+    position: absolute; top: 50%; left: 50%; width: 46%; height: 42%;
+    transform: translate(-50%, -50%) rotate(var(--r, -3deg));
+    background: #f7fafd; border: 1px dashed #3d5a80;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, serif; font-size: 16px; color: #1b2636;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  .card .strike {
+    position: absolute; inset: 0; pointer-events: none; display: none;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 1.5px), #e8f1fb 50%, transparent calc(50% + 1.5px)),
+      linear-gradient(to top left, transparent calc(50% - 1.5px), #e8f1fb 50%, transparent calc(50% + 1.5px));
+  }
+
+  /* Paleta azul y gris */
+  .beige  { background: #9aa9bb; }
+  .cream  { background: #c9d4e0; }
+  .sage   { background: #6b7d93; }
+  .navy   { background: #3d5a80; }
+  .navy .num { color: #eef4fb; }
+  .navy .corner { background: #c9d4e0; }
+  .navy .dot { background: rgba(255,255,255,.35); }
+  .sage .num { color: #eef4fb; }
+
+  .card.open { cursor: pointer; }
+  .card.open:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+  .card.today { outline: 2px solid #7fb0e6; outline-offset: 4px; }
+  .card.locked { cursor: not-allowed; opacity: .9; }
+  .card.past { opacity: .6; }
+  .card.past .num { text-decoration: line-through; text-decoration-color: #e8f1fb; text-decoration-thickness: 2px; }
+  .card.past .strike { display: block; }
+
+  .credits { text-align: center; margin-top: 40px; font-size: 12px; color: #7d90a8; letter-spacing: 1px; }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(5,9,20,.7);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10;
+  }
+  .modal.show { display: flex; }
+  .letter {
+    background: #f4f7fb; color: #1b2636; max-width: 420px; width: 100%; padding: 40px 32px;
+    border-radius: 6px; text-align: center; position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    animation: pop .3s ease;
+  }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .letter .day { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #3d5a80; margin-bottom: 12px; }
+  .letter h2 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin-bottom: 14px; }
+  .letter p { font-size: 16px; line-height: 1.7; color: #3b4a5e; }
+  .close {
+    margin-top: 26px; background: #3d5a80; color: #fff; border: 0;
+    padding: 10px 24px; border-radius: 30px; cursor: pointer; font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 40px; }
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card .num { font-size: 30px; }
+    .music-btn { top: 12px; right: 12px; padding: 7px 12px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<button class="music-btn" id="musicBtn" type="button" aria-pressed="false">♪ Activar música</button>
+
+<!-- Pon tu archivo de audio en la misma carpeta que este HTML con el nombre "musica-fondo.mp3" -->
+<audio id="bgMusic" src="musica-fondo.mp3" loop preload="auto"></audio>
+
+<header>
+  <div class="eyebrow">Navidad 2026</div>
+  <h1><em>Un</em> Diciembre para Ámbar <span class="heart">♡</span></h1>
+  <p class="sub">te quieromushimsimo</p>
+  <div class="divider"><span></span><svg width="14" height="12" viewBox="0 0 24 22" fill="none" stroke="#7fb0e6" stroke-width="1.6"><path d="M12 21 C 4 14, 1 10, 1 6 A 5.5 5.5 0 0 1 12 4 A 5.5 5.5 0 0 1 23 6 C 23 10, 20 14, 12 21 Z"/></svg><span></span></div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<p class="credits">Hecho con cariño para Ámbar</p>
+
+<div class="modal" id="modal">
+  <div class="letter">
+    <div class="day" id="mDay"></div>
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <button class="close" id="mClose">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // Mensajes para Ámbar
+  const mensajes = {
+    1: {
+      titulo: "INICIO",
+      texto: "HOLA AMBRITA, ESPERO QUE NO VEAS ESTO PQ ME DIO MUCHA LFOJERA PERO TE KIERO DECIR QUE TE QUIERO MUCHOS Y QUE DEL DIA 1 HASTA AL 8 SON COMOO UN PEQUEÑO RESUMEN DE NUESTRAS CHARLAS :333"
+    },
+    2: {
+      titulo: "2 de diciembre",
+      texto: "aqi todavia no pasa nada interesante pq no teniasmos nose cofnainza kreo pero te pregunte que materias te llevabas y me mandaste audios y me pusesuperultramegafeliz Y TAMBIEN ME PREGUNTASTE MI TIKTOK SII"
+    },
+    3: {
+      titulo: "3 de diciembre",
+      texto: "M Habias dicho de conseguir una rachita siii y ahi hicimos la vida falopeada de stickers sii"
+    },
+    4: {
+      titulo: "4 de diciembre",
+      texto: "ahi me preguntaste por el acto del turno tarde sii y bueno creo que eso es lo mas importante...."
+    },
+    5: {
+      titulo: "5 de diciembre",
+      texto: "ACA ME SORPRENDI MEGA PQ CONSEGUISTE EL TOKEN Y YO NO y tambien te dio flojera hacer una lamina\n\nY LO QUE MAS ULTRA MEGA SIGNIFICO PARA MI ME EMPEZASTYE A MANDARME REELS :P3OIF3OF23 ME PUSO MEGA FELIS\n\nTAMBIEN AHI EMPECE A ACOSTUMBRARME A USAR EL EMOJI DE FOCA ( pd : no uso el emoji de foca con otra personma qe no sea contigo siii}\n\nTAMBIEN HICIMOS LA ENCUESTA DE TEAM GATO O FOCA... que para el colmo termino ganando el gato\n\nYY HICIMOS LA MINI\"PELEITA\" Y TE HICE EL VIDEITO DEL HUSUSHUSS\n\npara no hacerlo MAS MASM LARGO NOS PUSISMOA A MANDAR VIDEITOS DE ANIMALES TIERNITISISISMOs"
+    },
+    6: {
+      titulo: "6 de diciembre",
+      texto: "HICE LA OBRA MAESTRA DEL STICKER FOKITA AMBAR :333\n\nTAMBIEN HICIMOS EL DE WAZOSKI NO HICISTE TU PAPELEO ANOCHEEEEEEEE ES BUENISIMO"
+    },
+    7: {
+      titulo: "7 de diciembre",
+      texto: "kompetimos por qien queria mas al otro (termine ganando yo}\n\nyo fui el gato vmapiro y tu el gatito piratasii\n\nTAMBIEN CREO Q AHI O UN DIA ANTES NOS PUSIMOS A MANDAR COSITAS P ARA HACER MATCH SII"
+    },
+    8: {
+      titulo: "8 de diciembre",
+      texto: "aki me pediste el spotifiii isiii y el roblosito TAMBIEN ME OLVIDE PONER QE ME PEDISTE EL NUMERO ANTESS PERO SI"
+    },
+    9: {
+      titulo: "9 de diciembre",
+      texto: "aqui te qeria agradecer grandemente de corazon pq no pense qe fueramos no se com oa encajar tantoootototototo me caes super bien y eres lamjeordelmundo"
+    }
+  };
+
+  // Día actual según el reloj: cada día se desbloquea solo en su fecha (diciembre 2026)
+  const ahora = new Date();
+  const hoy = ahora.getFullYear() < 2026 || (ahora.getFullYear() === 2026 && ahora.getMonth() < 11)
+    ? 0
+    : ahora.getFullYear() > 2026 || ahora.getMonth() > 11 ? 24
+    : Math.min(ahora.getDate(), 24);
+
+  const colores = ["beige", "cream", "sage", "navy"];
+  const grid = document.getElementById("grid");
+  const modal = document.getElementById("modal");
+
+  for (let d = 1; d <= 24; d++) {
+    const color = colores[(d - 1) % 4];
+    const abierto = d <= hoy;
+    const card = document.createElement("div");
+    card.className = `card ${color} ${abierto ? "open" : "locked"} ${d === hoy ? "today" : ""}`;
+    card.style.setProperty("--r", (d % 2 ? -3 : 2) + "deg");
+
+    if (abierto && d < hoy) {
+      card.classList.add("past");
+      card.innerHTML = `
+        <div class="corner"></div>
+        <div class="strike"></div>
+        <div class="num">${String(d).padStart(2, "0")}</div>`;
+      card.addEventListener("click", () => abrir(d));
+    } else if (abierto) {
+      card.innerHTML = `
+        <div class="corner"></div>
+        <div class="ticket">${String(d).padStart(2, "0")}</div>`;
+      card.addEventListener("click", () => abrir(d));
+    } else {
+      card.innerHTML = `
+        <div class="corner"></div>
+        <div class="num">${String(d).padStart(2, "0")}</div>
+        <div class="dot"></div>`;
+    }
+    grid.appendChild(card);
+  }
+
+  // Nyan Cat idéntico al de la imagen proporcionada
+  const nyanSVG = `
+    <svg class="cat-body" viewBox="0 0 35 23" shape-rendering="crispEdges">
+      <!-- Cola -->
+      <rect x="0" y="8" width="1" height="2" fill="#000000"/>
+      <rect x="1" y="7" width="2" height="2" fill="#000000"/>
+      <rect x="1" y="9" width="3" height="1" fill="#000000"/>
+      <rect x="2" y="6" width="3" height="1" fill="#000000"/>
+      <rect x="2" y="7" width="1" height="2" fill="#7d7d7d"/>
+      <rect x="3" y="8" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="3" y="10" width="1" height="1" fill="#000000"/>
+      <rect x="4" y="9" width="1" height="1" fill="#000000"/>
+
+      <!-- Patas traseras -->
+      <rect x="5" y="18" width="5" height="4" fill="#000000"/>
+      <rect x="6" y="19" width="3" height="2" fill="#7d7d7d"/>
+      <rect x="10" y="19" width="4" height="4" fill="#000000"/>
+      <rect x="11" y="20" width="2" height="2" fill="#7d7d7d"/>
+
+      <!-- Galleta Pop-Tart (Cuerpo) -->
+      <rect x="5" y="2" width="18" height="17" fill="#000000"/>
+      <rect x="6" y="3" width="16" height="15" fill="#fbc393"/>
+      <rect x="7" y="4" width="14" height="13" fill="#df98fa"/>
+      <!-- Chispitas rosadas en la galleta -->
+      <rect x="8" y="7" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="10" y="5" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="11" y="14" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="14" y="8" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="16" y="12" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="18" y="5" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="19" y="15" width="1" height="1" fill="#ff4fd8"/>
+      <rect x="20" y="9" width="1" height="1" fill="#ff4fd8"/>
+
+      <!-- Patas delanteras -->
+      <rect x="19" y="19" width="4" height="4" fill="#000000"/>
+      <rect x="20" y="20" width="2" height="2" fill="#7d7d7d"/>
+      <rect x="24" y="19" width="4" height="4" fill="#000000"/>
+      <rect x="25" y="20" width="2" height="2" fill="#7d7d7d"/>
+
+      <!-- Cabeza y orejas -->
+      <rect x="18" y="7" width="2" height="1" fill="#000000"/>
+      <rect x="20" y="6" width="2" height="2" fill="#000000"/>
+      <rect x="21" y="7" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="22" y="5" width="2" height="2" fill="#000000"/>
+      <rect x="23" y="6" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="24" y="6" width="2" height="2" fill="#000000"/>
+      <rect x="25" y="7" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="26" y="7" width="2" height="1" fill="#000000"/>
+      <rect x="27" y="5" width="2" height="2" fill="#000000"/>
+      <rect x="28" y="6" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="29" y="6" width="2" height="2" fill="#000000"/>
+      <rect x="30" y="7" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="31" y="7" width="2" height="1" fill="#000000"/>
+      <rect x="19" y="8" width="14" height="10" fill="#000000"/>
+      <rect x="20" y="9" width="12" height="8" fill="#7d7d7d"/>
+
+      <!-- Ojos -->
+      <rect x="22" y="11" width="2" height="2" fill="#000000"/>
+      <rect x="22" y="11" width="1" height="1" fill="#ffffff"/>
+      <rect x="29" y="11" width="2" height="2" fill="#000000"/>
+      <rect x="29" y="11" width="1" height="1" fill="#ffffff"/>
+
+      <!-- Nariz y boca -->
+      <rect x="26" y="13" width="1" height="1" fill="#000000"/>
+      <rect x="25" y="14" width="3" height="2" fill="#000000"/>
+      <rect x="25" y="14" width="1" height="1" fill="#7d7d7d"/>
+      <rect x="27" y="14" width="1" height="1" fill="#7d7d7d"/>
+
+      <!-- Mejillas rosadas -->
+      <rect x="20" y="13" width="2" height="2" fill="#ff7fbe"/>
+      <rect x="31" y="13" width="2" height="2" fill="#ff7fbe"/>
+    </svg>`;
+
+  const rainbowColors = ["#0044ff", "#00ccff", "#00ff00", "#ffff00", "#ff7f00", "#ff0000"];
+  const configs = [
+    { top: "8%",  dur: 15, delay: 0 },
+    { top: "24%", dur: 20, delay: -6 },
+    { top: "39%", dur: 13, delay: -3 },
+    { top: "64%", dur: 18, delay: -9 },
+    { top: "81%", dur: 14, delay: -12 }
+  ];
+
+  configs.forEach(c => {
+    const n = document.createElement("div");
+    n.className = "nyan";
+    n.style.top = c.top;
+    n.style.animationDuration = c.dur + "s";
+    n.style.animationDelay = c.delay + "s";
+    n.innerHTML = `
+      <div class="trail">
+        ${rainbowColors.map(col => `<div style="background:${col}"></div>`).join("")}
+      </div>
+      ${nyanSVG}
+    `;
+    document.body.appendChild(n);
+  });
+
+  // Control del archivo de audio de fondo
+  const bgMusic = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+  bgMusic.volume = 0.45;
+
+  function updateMusicUI() {
+    const playing = !bgMusic.paused;
+    musicBtn.textContent = playing ? "♪ Música: ON" : "♪ Activar música";
+    musicBtn.setAttribute("aria-pressed", String(playing));
+  }
+
+  async function playMusic() {
+    try {
+      await bgMusic.play();
+      updateMusicUI();
+    } catch (err) {
+      updateMusicUI();
+    }
+  }
+
+  function pauseMusic() {
+    bgMusic.pause();
+    updateMusicUI();
+  }
+
+  musicBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (bgMusic.paused) {
+      playMusic();
+    } else {
+      pauseMusic();
+    }
+  });
+
+  bgMusic.addEventListener("play", updateMusicUI);
+  bgMusic.addEventListener("pause", updateMusicUI);
+
+  function abrir(d) {
+    if (bgMusic.paused) {
+      playMusic();
+    }
+    document.getElementById("mDay").textContent = `Día ${d} de diciembre`;
+    const m = mensajes[d] || { titulo: `Día ${d}`, texto: "Escribe aquí el mensaje de este día." };
+    document.getElementById("mTitle").textContent = m.titulo;
+    const textEl = document.getElementById("mText");
+    textEl.style.whiteSpace = "pre-line";
+    textEl.textContent = m.texto;
+    modal.classList.add("show");
+  }
+  document.getElementById("mClose").onclick = () => modal.classList.remove("show");
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove("show"); };
+</script>
+</body>
+</html>
