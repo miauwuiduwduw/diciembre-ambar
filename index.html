@@ -32,6 +32,38 @@
   }
   @keyframes twinkle { from { opacity: .6; } to { opacity: 1; } }
 
+  /* Pequeños destellos esporádicos de caritas (:3, :V, etc.) */
+  .face-sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 700;
+    color: #cfe3ff;
+    text-shadow: 0 0 6px rgba(127, 176, 230, 0.9), 0 0 14px rgba(230, 237, 245, 0.7);
+    user-select: none;
+    opacity: 0;
+    animation: sparkleFloat 2.4s ease-out forwards;
+  }
+  @keyframes sparkleFloat {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5) rotate(var(--rot, -8deg));
+    }
+    25% {
+      opacity: 0.95;
+      transform: translate(-50%, -65%) scale(1.12) rotate(var(--rot, -8deg));
+    }
+    70% {
+      opacity: 0.75;
+      transform: translate(-50%, -95%) scale(1) rotate(calc(var(--rot, -8deg) * -0.5));
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -125%) scale(0.8) rotate(0deg);
+    }
+  }
+
   /* Nyan Cats volando de fondo */
   .nyan {
     position: fixed; left: 0; width: 180px; height: 42px; z-index: 0;
@@ -472,6 +504,38 @@
     `;
     document.body.appendChild(n);
   });
+
+  // Pequeños destellos esporádicos de caritas (:3, :V, etc.)
+  const caritas = [":3", ":V", ":333", ":v", ">:3", ":3 ♡", "✦ :3", ":V ✦"];
+  const sparkleColors = ["#cfe3ff", "#eef4fb", "#7fb0e6", "#b9cde6"];
+
+  function spawnFaceSparkle() {
+    // Solo aparece a veces (aprox. 55% de las veces que toca el intervalo)
+    if (Math.random() < 0.55) {
+      const el = document.createElement("span");
+      el.className = "face-sparkle";
+      el.textContent = caritas[Math.floor(Math.random() * caritas.length)];
+
+      const x = 8 + Math.random() * 84;
+      const y = 10 + Math.random() * 80;
+      const size = 13 + Math.floor(Math.random() * 7);
+      const rot = (Math.random() * 32 - 16).toFixed(1) + "deg";
+
+      el.style.left = x + "vw";
+      el.style.top = y + "vh";
+      el.style.fontSize = size + "px";
+      el.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+      el.style.setProperty("--rot", rot);
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // Próximo intento entre 2.5s y 6.5s para que se sienta aleatorio
+    const nextDelay = 2500 + Math.random() * 4000;
+    setTimeout(spawnFaceSparkle, nextDelay);
+  }
+  setTimeout(spawnFaceSparkle, 2200);
 
   // Lógica del Easter Egg: Pusheen Nyan aparece a veces y es difícil de atrapar
   const pusheenEgg = document.getElementById("pusheenEgg");
