@@ -183,17 +183,27 @@
   }
   .modal.show { display: flex; }
   .letter {
-    background: #f4f7fb; color: #1b2636; max-width: 420px; width: 100%; padding: 40px 32px;
+    background: #f4f7fb; color: #1b2636; max-width: 420px; width: 100%; padding: 36px 30px;
     border-radius: 6px; text-align: center; position: relative;
     box-shadow: 0 20px 50px rgba(0,0,0,.5);
     animation: pop .3s ease;
+    max-height: 90vh; overflow-y: auto;
   }
   @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .letter .day { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #3d5a80; margin-bottom: 12px; }
   .letter h2 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin-bottom: 14px; }
+  .letter-img {
+    display: none;
+    max-width: 210px;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+  }
+  .letter-img.show { display: block; }
   .letter p { font-size: 16px; line-height: 1.7; color: #3b4a5e; }
   .close {
-    margin-top: 26px; background: #3d5a80; color: #fff; border: 0;
+    margin-top: 24px; background: #3d5a80; color: #fff; border: 0;
     padding: 10px 24px; border-radius: 30px; cursor: pointer; font-size: 14px;
   }
 
@@ -229,6 +239,7 @@
   <div class="letter">
     <div class="day" id="mDay"></div>
     <h2 id="mTitle"></h2>
+    <img class="letter-img" id="mImg" alt="">
     <p id="mText"></p>
     <button class="close" id="mClose">Cerrar</button>
   </div>
@@ -272,6 +283,11 @@
     9: {
       titulo: "9 de diciembre",
       texto: "aqui te qeria agradecer grandemente de corazon pq no pense qe fueramos no se com oa encajar tantoootototototo me caes super bien y eres lamjeordelmundo"
+    },
+    11: {
+      titulo: "11 de diciembre",
+      imagen: "ramo-dia-11.jpg",
+      texto: "Un ramito azul para ti, Ámbar ♡"
     }
   };
 
@@ -455,6 +471,18 @@
     document.getElementById("mDay").textContent = `Día ${d} de diciembre`;
     const m = mensajes[d] || { titulo: `Día ${d}`, texto: "Escribe aquí el mensaje de este día." };
     document.getElementById("mTitle").textContent = m.titulo;
+
+    const imgEl = document.getElementById("mImg");
+    if (m.imagen) {
+      imgEl.src = m.imagen;
+      imgEl.alt = m.titulo;
+      imgEl.classList.add("show");
+    } else {
+      imgEl.removeAttribute("src");
+      imgEl.alt = "";
+      imgEl.classList.remove("show");
+    }
+
     const textEl = document.getElementById("mText");
     textEl.style.whiteSpace = "pre-line";
     textEl.textContent = m.texto;
